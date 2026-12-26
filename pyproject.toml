@@ -1,7 +1,7 @@
 [project]
 name = "github-user-activity"
 version = "1.0.1"
-description = "Add your description here"
+description = "Display and group recent public GitHub events in the terminal."
 requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.28.1",

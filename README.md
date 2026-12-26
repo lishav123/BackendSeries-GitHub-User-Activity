@@ -1,66 +1,38 @@
-﻿# GitHub User Activity CLI 🚀
+# GitHub User Activity
 
-### Project Link: https://roadmap.sh/projects/github-user-activity
-A fast, beautifully formatted command-line tool to fetch and display a user's recent GitHub activity directly in your terminal.
+Read a GitHub user's recent public activity in your terminal. The CLI groups consecutive events by repository, event type and action, so a burst of pushes takes up one line.
 
-This project was built as a solution for the GitHub User Activity project from roadmap.sh.
+```console
+$ github-activity alex
+alex pushed 3 times to alex/notes
+alex opened an issue in alex/reader
+alex starred example/tools
+```
 
-## ✨ Features
+The output above is illustrative. A push can contain several commits, so the count refers to pushes. Opening and closing an issue remain separate events.
 
-- Beautiful Terminal Output: Uses the rich library to provide color-coded, easy-to-read event logs.
-- Smart Event Grouping: Automatically groups consecutive identical events (e.g., groups 3 back-to-back pushes into a single "pushed 3 times" message) to prevent terminal spam.
-- Asynchronous & Fast: Built with asyncio and httpx for quick API requests.
-- Modern Python Tooling: Managed and packaged using the blazing-fast uvpackage manager.
+## Try it locally
 
-## 🛠️ Prerequisites
-- Python 3.12 or higher
-- `uv` installed on your system.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the module with Python 3.12 or newer.
 
-## 📦 Installation
-
-Since this project is configured with `pyproject.toml` and uses `uv`, installing it as a global command-line tool is incredibly simple.
-- Clone the repository and navigate into it:
-
-```bash
-git clone https://github.com/lishav123/BackendSeries-GitHub-User-Activity
+```sh
+git clone https://github.com/lishav123/BackendSeries-GitHub-User-Activity.git
 cd BackendSeries-GitHub-User-Activity
+uv sync --frozen
+uv run python -m github_activity.main lishav123
 ```
 
-- Install the tool globally using uv:
+To use the command from other directories, run `uv tool install .` from the repository. If your shell cannot find the executable, run `uv tool update-shell` and reopen the terminal.
 
-```bash
-uv tool install .
-```
-
-Note: Ensure your `uv` tools directory is added to your system's `PATH`. `uv` will warn you during installation if it is not.
-
-## 🚀 Usage
-
-Once installed, you can run the tool from anywhere in your terminal using the `github-activity` command followed by a GitHub username.
-
-Fetch a user's activity:
-```bash
+```sh
+github-activity --help
 github-activity lishav123
 ```
 
-View the help menu:
+## How it works
 
-```bash
-github-activity --help
-```
+[HTTPX](https://www.python-httpx.org/) requests the first page of [GitHub's events feed](https://docs.github.com/en/rest/activity/events), and [Rich](https://rich.readthedocs.io/) renders the grouped results. The request uses no token. GitHub can delay events or limit unauthenticated requests, so the output is a snapshot of recent public activity.
 
-## 📁 Project Structure
+Run `uv run python -m unittest` for offline tests using simulated API responses.
 
-```
-GitHub User Activity/
-├── github_activity/
-│   ├── __init__.py
-│   └── main.py          # Contains the async logic, parsing, and CLI entry point
-├── pyproject.toml       # Project metadata, dependencies, and script definitions
-├── README.md            # You are here!
-└── uv.lock              # Dependency lockfile
-```
-
-## 🙏 Acknowledgments
-Project idea from roadmap.sh.
-Built using `Rich`, `HTTPX`, and `uv`.
+Built for the [roadmap.sh GitHub User Activity challenge](https://roadmap.sh/projects/github-user-activity).
