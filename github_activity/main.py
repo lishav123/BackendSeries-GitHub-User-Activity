@@ -1,22 +1,11 @@
+import argparse
 import asyncio
 import itertools
 
 import httpx
 from httpx import AsyncClient
 from rich import print
-import argparse
 
-parser = argparse.ArgumentParser(
-    description="Fetch and beautifully display a user's recent GitHub activity."
-)
-
-parser.add_argument(
-    "username",
-    type=str,
-    help="The GitHub username to look up (e.g., lishav123)"
-)
-
-args = parser.parse_args()
 
 def parse(data: dict, count: int = 1) -> str:
     event_type = data.get("type")
@@ -76,8 +65,8 @@ def parse(data: dict, count: int = 1) -> str:
 
     elif event_type == "PushEvent":
         if count > 1:
-            return f"{r_actor} [yellow]pushed {count} commits to[/yellow] {r_repo}"
-        return f"{r_actor} [yellow]pushed commits to[/yellow] {r_repo}"
+            return f"{r_actor} [yellow]pushed {count} times to[/yellow] {r_repo}"
+        return f"{r_actor} [yellow]pushed to[/yellow] {r_repo}"
 
     elif event_type == "ReleaseEvent":
         return f"{r_actor} [green]published a release{times} in[/green] {r_repo}"
@@ -94,12 +83,14 @@ async def fetchGh(name):
         response = await client.get(f"https://api.github.com/users/{name}/events")
 
         if response.status_code == 404:
-            return ["[red]User not found, probably, Username Incorrect[/red]"]
+            return ["[red]GitHub user not found. Check the username.[/red]"]
 
         if response.status_code != 200:
-            return ["[red]Something went wrong, try again[/red]"]
+            return [f"[red]GitHub returned HTTP {response.status_code}. Try again later.[/red]"]
 
         events = response.json()
+        if not events:
+            return ["[dim]No recent public events.[/dim]"]
 
         # Helper to group by event type, repo, and action (so 'opened' isn't grouped with 'closed')
         def get_group_key(event):
@@ -120,17 +111,23 @@ async def fetchGh(name):
         return parsed_results
 
 
-async def main():
+async def main(username):
     try:
-        resps = await fetchGh(args.username)
-    except httpx.ConnectError:
-        resps = ["[red]Something is wrong with your internet connection![/red]"]
+        responses = await fetchGh(username)
+    except httpx.RequestError:
+        print("[red]Could not reach GitHub. Check your connection and try again.[/red]")
+        return
 
-    for resp in resps:
-        print(resp)
+    for response in responses:
+        print(response)
+
 
 def cli():
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description="Show recent public GitHub activity.")
+    parser.add_argument("username", help="GitHub username (e.g. lishav123)")
+    args = parser.parse_args()
+    asyncio.run(main(args.username))
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     cli()
